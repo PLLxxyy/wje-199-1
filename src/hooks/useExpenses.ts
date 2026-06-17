@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Expense, AppData, getMonthKey } from '../types/Expense';
-import { loadData, saveData, addExpense, deleteExpense, generateId } from '../utils/storage';
+import { loadData, saveData, addExpense, deleteExpense, updateExpense, generateId } from '../utils/storage';
 
 export function useExpenses() {
   const [data, setData] = useState<AppData>(() => loadData());
@@ -28,6 +28,13 @@ export function useExpenses() {
     setData(prev => ({
       ...prev,
       expenses: deleteExpense(prev.expenses, id),
+    }));
+  }, []);
+
+  const update = useCallback((id: string, category: string, amount: number, note: string, date: string) => {
+    setData(prev => ({
+      ...prev,
+      expenses: updateExpense(prev.expenses, id, { category, amount, note, date }),
     }));
   }, []);
 
@@ -81,6 +88,7 @@ export function useExpenses() {
     data,
     add,
     remove,
+    update,
     setRoommates,
     clearAll,
     getMonthExpenses,

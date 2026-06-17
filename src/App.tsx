@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage';
 import { StatsPage } from './pages/StatsPage';
 import { YearlyPage } from './pages/YearlyPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { Expense } from './types/Expense';
 
 const now = new Date();
 const CURRENT_YEAR = now.getFullYear();
@@ -13,7 +14,7 @@ const CURRENT_MONTH = now.getMonth() + 1;
 
 const App: React.FC = () => {
   const {
-    data, add, remove, setRoommates, clearAll,
+    data, add, remove, update, setRoommates, clearAll,
     getMonthExpenses, getMonthTotal, getCategoryTotal,
     getYearTotal, getMonthlyTotals,
   } = useExpenses();
@@ -23,6 +24,7 @@ const App: React.FC = () => {
   const [viewMonth, setViewMonth] = useState(CURRENT_MONTH);
   const [yearlyYear, setYearlyYear] = useState(CURRENT_YEAR);
   const [showAdd, setShowAdd] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
   const handlePrevMonth = useCallback(() => {
     setViewMonth(prev => {
@@ -47,6 +49,24 @@ const App: React.FC = () => {
   const handlePrevYear = useCallback(() => setYearlyYear(y => y - 1), []);
   const handleNextYear = useCallback(() => setYearlyYear(y => y + 1), []);
 
+  const handleEdit = useCallback((expense: Expense) => {
+    setEditingExpense(expense);
+    setShowAdd(true);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setShowAdd(false);
+    setEditingExpense(null);
+  }, []);
+
+  const handleSubmit = useCallback((category: string, amount: number, note: string, date: string) => {
+    if (editingExpense) {
+      update(editingExpense.id, category, amount, note, date);
+    } else {
+      add(category, amount, note, date);
+    }
+  }, [editingExpense, update, add]);
+
   const monthTotal = getMonthTotal(viewYear, viewMonth);
   const categoryTotals = getCategoryTotal(viewYear, viewMonth);
   const monthExpenses = getMonthExpenses(viewYear, viewMonth);
@@ -68,24 +88,25 @@ const App: React.FC = () => {
       <div className="header">
         <span>{headerTitle()}</span>
         {tab === 'home' && (
-          <button className="header-action" onClick={() => setShowAdd(true)}>+</button>
+          <button className="header-action" onClick={() => { setEditingExpense(null); setShowAdd(true); }}>+</button>
         )}
       </div>
 
       {tab === 'home' && (
-        <HomePage
-          year={viewYear}
-          month={viewMonth}
-          onPrevMonth={handlePrevMonth}
-          onNextMonth={handleNextMonth}
-          monthTotal={monthTotal}
-          categoryTotals={categoryTotals}
-          expenses={monthExpenses}
-          roommates={data.roommates}
-          onAddClick={() => setShowAdd(true)}
-          onDelete={remove}
-        />
-      )}
+          <HomePage
+            year={viewYear}
+            month={viewMonth}
+            onPrevMonth={handlePrevMonth}
+            onNextMonth={handleNextMonth}
+            monthTotal={monthTotal}
+            categoryTotals={categoryTotals}
+            expenses={monthExpenses}
+            roommates={data.roommates}
+            onAddClick={() => { setEditingExpense(null); setShowAdd(true); }}
+            onDelete={remove}
+            onEdit={handleEdit}
+          />
+        )}
 
       {tab === 'stats' && (
         <StatsPage
@@ -121,8 +142,9 @@ const App: React.FC = () => {
 
       {showAdd && (
         <AddExpenseModal
-          onSubmit={add}
-          onClose={() => setShowAdd(false)}
+          onSubmit={handleSubmit}
+          onClose={handleCloseModal}
+          editingExpense={editingExpense}
         />
       )}
     </div>

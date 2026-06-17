@@ -33,6 +33,14 @@ export function deleteExpense(expenses: Expense[], id: string): Expense[] {
   return expenses.filter(e => e.id !== id);
 }
 
+export function updateExpense(
+  expenses: Expense[],
+  id: string,
+  updates: Partial<Pick<Expense, 'category' | 'amount' | 'note' | 'date'>>
+): Expense[] {
+  return expenses.map(e => (e.id === id ? { ...e, ...updates } : e));
+}
+
 export function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }

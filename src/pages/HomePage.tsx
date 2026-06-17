@@ -13,12 +13,13 @@ interface HomePageProps {
   roommates: number;
   onAddClick: () => void;
   onDelete: (id: string) => void;
+  onEdit: (expense: Expense) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
   year, month, onPrevMonth, onNextMonth,
   monthTotal, categoryTotals, expenses,
-  roommates, onAddClick, onDelete,
+  roommates, onAddClick, onDelete, onEdit,
 }) => {
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
   const [showSplit, setShowSplit] = useState(false);
@@ -94,6 +95,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                           <span className="expense-date">{exp.date.slice(5)}</span>
                           <span className="expense-note">{exp.note || '-'}</span>
                           <span className="expense-amount">¥{formatAmount(exp.amount)}</span>
+                          <button
+                            className="expense-edit"
+                            onClick={(e) => { e.stopPropagation(); onEdit(exp); }}
+                            title="编辑"
+                            style={{
+                              border: 'none',
+                              background: 'transparent',
+                              cursor: 'pointer',
+                              color: '#666',
+                              fontSize: 14,
+                              padding: '0 4px',
+                            }}
+                          >✎</button>
                           <button
                             className="expense-delete"
                             onClick={(e) => { e.stopPropagation(); onDelete(exp.id); }}
